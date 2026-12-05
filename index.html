@@ -93,6 +93,11 @@ button:focus-visible,input:focus-visible,.it:focus-visible{outline:3px solid var
 @keyframes drop{0%{transform:translateY(-30px) rotate(-8deg);opacity:0}100%{transform:rotate(-2deg);opacity:1}}
 .sheet p{font-size:15px;color:var(--mute);margin:16px 0 12px;min-height:1.5em}
 .sheet .acts{justify-content:center}
+.dl{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin:6px 0 10px;border-radius:18px;border:3px solid #e9b51f;background:var(--sun);color:#3a2330;font:700 21px Fredoka,Nunito,sans-serif;box-shadow:0 5px 0 #e9b51f}
+.dl:active{transform:translateY(3px);box-shadow:0 2px 0 #e9b51f}
+.dl svg{width:28px;height:28px}
+.dl:disabled{opacity:.6}
+#pclose{width:100%}
 .worn{display:flex;gap:6px;overflow-x:auto;padding:8px 2px 2px;align-items:center}
 .worn:empty{display:none}
 .worn b{flex:none;font-size:14px;color:var(--mute);margin-right:2px}
@@ -177,7 +182,8 @@ button:focus-visible,input:focus-visible,.it:focus-visible{outline:3px solid var
     <h2 id="ptitle">Say cheese!</h2>
     <img id="photo" alt="">
     <p id="pmsg" aria-live="polite"></p>
-    <div class="acts"><button class="big go" id="psave">Save picture</button><button class="big" id="pclose">Close</button></div>
+    <button class="dl" id="psave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Download picture</button>
+    <button class="big" id="pclose">Close</button>
   </div>
 </div>
 
@@ -1034,21 +1040,29 @@ async function makePhoto(){
   return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('blob')),'image/png'));
 }
 const fname=()=>(tagText().replace(/[^\p{L}\p{N} _-]/gu,'').replace(/\s+/g,' ').trim()||'My friend')+'.png';
-function saveUI(){$('#psave').hidden=!DL;if(!$('#modal').hidden&&!$('#pmsg').dataset.done)$('#pmsg').textContent=DL?'What a cutie! Save it to keep it forever.':'Press and hold (or right-click) the picture to save it.'}
+function saveUI(){if(!$('#modal').hidden&&!$('#pmsg').dataset.done)$('#pmsg').textContent='What a cutie! Tap Download to keep it.'}
+async function getDL(){if(DL)return DL;try{if(window.claude&&window.claude.use)DL=await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),3000))])}catch(_){}return DL}
+function fallbackSave(m){try{const a=document.createElement('a');a.href=photoURL;a.download=fname();document.body.appendChild(a);a.click();a.remove()}catch(_){}m.textContent='If it didn\u2019t download, press and hold (or right-click) the picture above and choose Save image.'}
 function closeModal(){$('#modal').hidden=true;$('#snap').focus()}
 $('#snap').addEventListener('click',async()=>{
   const f=$('#flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
   sel=null;render();
   try{photo=await makePhoto();if(photoURL)URL.revokeObjectURL(photoURL);photoURL=URL.createObjectURL(photo);
-    $('#photo').src=photoURL;$('#photo').alt=`Picture of ${tagText()}`;delete $('#pmsg').dataset.done;$('#modal').hidden=false;saveUI();$('#psave').hidden?$('#pclose').focus():$('#psave').focus()}
+    $('#photo').src=photoURL;$('#photo').alt=`Picture of ${tagText()}`;delete $('#pmsg').dataset.done;$('#modal').hidden=false;saveUI();$('#psave').focus()}
   catch(_){$('#hint').textContent='Oops, the camera jammed. Try again!'}
 });
 $('#psave').addEventListener('click',async()=>{
-  if(!DL||!photo)return;const m=$('#pmsg');
-  try{await DL.save({filename:fname(),data:photo});m.dataset.done=1;m.textContent='Saved! Look for it in your downloads.'}
-  catch(e){const c=e&&e.code;m.dataset.done=1;
-    m.textContent=c==='declined'?'Okay, not saved this time.':c==='rate_limited'?'Just a moment, then try again.':c==='host_unavailable'?'This app can’t save files. Open the game in a browser or on a computer to save it.':'Saving isn’t available here. Press and hold (or right-click) the picture to save it.';
-    if(c&&!['declined','rate_limited'].includes(c))$('#psave').hidden=true}
+  if(!photo)return;const m=$('#pmsg'),b=$('#psave');m.dataset.done=1;
+  const d=DL||await getDL();
+  if(!d){fallbackSave(m);return}
+  b.disabled=true;m.textContent='Saving\u2026';
+  try{await d.save({filename:fname(),data:photo});m.textContent='Saved! Look for it in your downloads.'}
+  catch(e){const c=e&&e.code;
+    if(c==='declined')m.textContent='Okay, not saved this time. Tap Download to try again.';
+    else if(c==='rate_limited')m.textContent='Just a moment, then tap Download again.';
+    else if(c==='host_unavailable')m.textContent='This app can\u2019t save files. Press and hold the picture to save it, or open the game in a browser.';
+    else fallbackSave(m)}
+  finally{b.disabled=false}
 });
 $('#pclose').addEventListener('click',closeModal);
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
