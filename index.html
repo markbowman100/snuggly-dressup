@@ -63,7 +63,8 @@ button:focus-visible,input:focus-visible,.it:focus-visible{outline:3px solid var
 .it{position:absolute;pointer-events:auto;cursor:grab;touch-action:none;border-radius:10px}
 .it:active{cursor:grabbing}
 .it svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 1px rgba(0,0,0,.12))}
-.it.sel{outline:2.5px dashed var(--blue);outline-offset:5px}
+.selbox{position:absolute;outline:2.5px dashed var(--blue);outline-offset:5px;border-radius:8px;pointer-events:none}
+#fitL{-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .it.off{opacity:.35}
 .it.pop svg{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{0%{transform:scale(.2)}100%{transform:scale(1)}}
@@ -117,6 +118,7 @@ button:focus-visible,input:focus-visible,.it:focus-visible{outline:3px solid var
         <div class="layer" id="back"></div>
         <svg id="cre" viewBox="0 0 400 440" role="img" aria-label="Your animal"></svg>
         <div class="layer" id="hits"></div>
+        <div class="layer" id="fitL"></div>
         <div class="layer" id="front"></div>
         <div class="layer" id="ctl"></div>
       </div>
@@ -130,7 +132,9 @@ button:focus-visible,input:focus-visible,.it:focus-visible{outline:3px solid var
       <button class="tb" data-a="rr">Twist right</button>
       <button class="tb" data-a="fl">Flip</button>
       <button class="tb" data-a="ly" id="ly">Put behind</button>
+      <button class="tb" data-a="fit" id="fitb">Fit to friend</button>
       <button class="tb" data-a="us" id="us">Unstretch</button>
+      <button class="tb" data-a="tr" id="trb">Untrim</button>
       <button class="tb warn" data-a="rm">Take off</button>
     </div>
     <p class="hint" id="hint" aria-live="polite"></p>
@@ -338,7 +342,7 @@ dragon:{g:'magic',n:'Baby dragon',d:'Ember',a:{hat:[50,19],eyes:[50,43],neck:[50
 <path d="M176 252q24 18 48 0" ${ln(3.5)}/><path d="M208 258l5 9l4-11z" fill="#fff"/>
 ${E(158,186,16)}${E(242,186,16)}${B(126,226)}${B(274,226)}`},
 
-cloud:{g:'magic',sc:{body:0.55},mv:'40 110 320 300',n:'Cloud puff',d:'Nimbus',a:{hat:[50,27],eyes:[50,59.5],neck:[50,70],body:[50,77],hand:[82,62],back:[50,62]},svg:`<ellipse cx="200" cy="424" rx="80" ry="9" fill="#000" opacity=".1"/>
+cloud:{g:'magic',sc:{body:0.55},mv:'40 110 320 300',n:'Cloud puff',d:'Nimbus',a:{hat:[50,27],eyes:[50,59.5],neck:[50,70],body:[50,71],hand:[82,62],back:[50,62]},svg:`<ellipse cx="200" cy="424" rx="80" ry="9" fill="#000" opacity=".1"/>
 <g fill="none" stroke-width="16" stroke-linecap="round"><path d="M290 300C340 300 360 260 350 220" stroke="#ff8a8a"/><path d="M290 316C352 318 378 266 366 214" stroke="#ffe680"/><path d="M290 332C364 336 396 270 382 208" stroke="#8fd3ff"/></g>
 <rect x="166" y="330" width="26" height="50" rx="13" fill="#cfe0f5"/><rect x="208" y="330" width="26" height="50" rx="13" fill="#cfe0f5"/>
 ${cl('<circle cx="140" cy="250" r="70"/><circle cx="200" cy="215" r="85"/><circle cx="262" cy="250" r="70"/><circle cx="112" cy="300" r="52"/><circle cx="288" cy="300" r="52"/><rect x="112" y="260" width="176" height="92" rx="40"/>','#fff','#d6e4f5')}
@@ -764,6 +768,24 @@ confetti:{c:'fun',n:'Confetti',at:'hand',w:20,vb:'0 0 70 70',s:`${[[10,14,'#ff5c
 
 };
 const SUB={fun:[['Treats',['lolly','cone','cupcake','cotton','donutt','cookie','juice','cake','berry','cocoa']],['Toys & pets',['teddy','balloon','goldfish','chick','kite','bubbles','rocket','yoyo','duck']],['Magic & sparkle',['wand','sparkles','crystalball','lantern','shooting','butterflies','potion','letter']],['Things to hold',['flower','umbrella','purse','gift','notes']],['Seasonal',['flakes','candycane','ginger','globe','mittens','pail','eggs','sparkler']],['Stickers',['sstar','sheart','rainbowst','sunst','moonst','speech','paw','confetti']]],body:[['Wings & backs',['wings','butterfly','angel','dragonw','beesuit','ladybug','batw','backpack','shell']],['Dresses & skirts',['tutu','gown','princessd','mermaid','rainbowsk','sundress','hula','leotard']],['Dress-up',['cape','astro','doctor','apron','armor','piratevest','robe','firejacket','tux']],['Cozy & everyday',['sweater','xmas','overalls','raincoat','puffer','hoodie','pjs','elf','pumpkinsuit','garland','ring']]],neck:[['Sparkly & fancy',['pearls','locket','gemnk','choker','crystal','starnk']],['Classic',['bowtie','tie','bandana','ruff','bell']],['Silly & sweet',['candynk','bib','donut','lollink','nametag','lei']],['Dress-up',['medal','heroemb','sailor','stetho','camera','whistle','bolo']],['Cozy & seasonal',['scarf','cowl','xscarf','jingle','boa','petals','pumpkinnk']]],eyes:[['Classic',['specs','shades','aviator','cateye','monocle']],['Fun shapes',['hearts','stars','flowerg','rainbowg','cloudg','berryg','butterflyg']],['Party & silly',['disguise','googly','shutter','hypno','nye','threed']],['Dress-up',['mask','patch','masq','goggles','swimg','labg']],['Cute & cozy',['sleepy','lashes','granny','snowg']]],hat:[['Everyday',['beanie','sunhat','bucket','beret','bow','phones','propeller']],['Royal & fancy',['crown','tiara','flowers','tophat','fascinator','halo','princess']],['Silly & sweet',['cupcakehat','strawberry','icehat','froghood','candles','party','flowerpot']],['Dress-up',['witch','wizard','pirate','astronaut','knight','cowboy','chef','gradcap','fire','hardhat']],['Cozy & seasonal',['santa','earmuffs','antlers','pumpkin','bunnyears']]]};
+['sweater','xmas','overalls','astro','doctor','apron','armor','piratevest','robe','firejacket','tux','raincoat','puffer','hoodie','pjs','elf','garland','leotard'].forEach(k=>{if(IT[k])IT[k].clip=1});
+const clipped=o=>!o.b&&IT[o.k].clip&&!o.nc;
+const MEAS={};
+const eyesOf=svg=>{const m=[...svg.matchAll(/<ellipse cx="([\d.]+)" cy="([\d.]+)" rx="([\d.]+)" ry="[\d.]+" fill="#3a2330"\/><circle/g)].map(x=>[+x[1],+x[2]]);for(let i=0;i<m.length;i++)for(let j=i+1;j<m.length;j++)if(Math.abs(m[i][1]-m[j][1])<2)return{ex:(m[i][0]+m[j][0])/2,ey:m[i][1],ed:Math.abs(m[i][0]-m[j][0])};return null};
+function measure(k){if(MEAS[k])return Promise.resolve(MEAS[k]);return new Promise(res=>{const C=CR[k],img=new Image(),url=URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="440" viewBox="0 0 400 440">${C.svg}</svg>`],{type:'image/svg+xml'}));
+  img.onload=()=>{try{const W=200,H=220,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(img,0,0,W,H);const d=x.getImageData(0,0,W,H).data;
+    const row=y=>{const yy=clamp(Math.round(y/2),0,H-1);let L=-1,R=-1;for(let i=0;i<W;i++)if(d[(yy*W+i)*4+3]>128){if(L<0)L=i;R=i}return L<0?0:(R-L+1)*2};
+    let bot=440;for(let yy=H-1;yy>=0;yy--){let any=0;for(let i=0;i<W;i+=2)if(d[(yy*W+i)*4+3]>128){any=1;break}if(any){bot=yy*2;break}}
+    const e=eyesOf(C.svg)||{ex:C.a.eyes[0]*4,ey:C.a.eyes[1]*4.4,ed:80},ny=C.a.neck[1]*4.4,by=C.a.body[1]*4.4;
+    MEAS[k]={...e,nw:Math.max(40,row(ny)),bw:Math.max(60,row(by)),bh:Math.max(60,bot-ny)}}catch(_){MEAS[k]=null}URL.revokeObjectURL(url);res(MEAS[k])};
+  img.onerror=()=>{URL.revokeObjectURL(url);res(null)};img.src=url})}
+function fitFor(d,k=S.animal){const C=CR[k],a=C.a[d.b?'back':d.at],M=MEAS[k],R=MEAS.puppy;let x=a[0]+(d.dx||0),y=a[1]+(d.dy||0),s=1,sx=1,sy=1;
+  if(M&&R){if(d.c==='hat')s=clamp(M.ed/R.ed,.72,1.4);
+    else if(d.c==='eyes'){s=clamp(M.ed/R.ed,.65,1.5);x=M.ex/4+(d.dx||0)*s;y=M.ey/4.4+(d.dy||0)*s}
+    else if(d.c==='neck')s=clamp(M.nw/R.nw,.6,1.6);
+    else if(d.c==='body'){if(d.b)s=clamp(M.bw/R.bw,.6,1.6);else{sx=clamp(M.bw/R.bw,.5,1.7);sy=clamp(M.bh/R.bh,.5,1.6);y=a[1]+(d.dy||0)*sy}}}
+  else s=(C.sc||{})[d.c]||1;
+  return{x:+x.toFixed(2),y:+y.toFixed(2),s:+s.toFixed(3),sx:+sx.toFixed(3),sy:+sy.toFixed(3)}}
 const CATS=[['hat','Hats'],['eyes','Glasses'],['neck','Neckwear'],['body','Outfits & wings'],['fun','Fun stuff'],['bg','Backdrops']];
 
 /* ---------- backdrops ---------- */
@@ -873,7 +895,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const snap=()=>{hist.push({a:S.animal,o:JSON.stringify(fit())});if(hist.length>80)hist.shift()};
 const VB=k=>IT[k].vb.split(' ').map(Number);
 const pos=o=>{const v=VB(o.k),sx=o.sx||1,sy=o.sy||1;return `left:${o.x}%;top:${o.y}%;width:${(IT[o.k].w*o.s*sx).toFixed(2)}%;aspect-ratio:${(v[2]*sx).toFixed(2)}/${(v[3]*sy).toFixed(2)};transform:translate(-50%,-50%) rotate(${o.r}deg)`};
-const itemEl=(o,m)=>{const d=IT[o.k],ctl=m!=='look',S1=ctl&&sel===o.id;return `<div class="it${m==='hit'?' hit':''}${S1?' sel':''}${newId===o.id&&m!=='hit'?' pop':''}" data-id="${o.id}"${ctl?` tabindex="0" role="button" aria-label="${d.n}"`:' aria-hidden="true"'} style="${pos(o)}"><svg viewBox="${d.vb}" preserveAspectRatio="none" style="transform:scaleX(${o.f?-1:1})">${d.s}</svg></div>`};
+const itemEl=(o,m)=>{const d=IT[o.k],ctl=m!=='look',S1=false;return `<div class="it${m==='hit'?' hit':''}${S1?' sel':''}${newId===o.id&&m!=='hit'?' pop':''}" data-id="${o.id}"${ctl?` tabindex="0" role="button" aria-label="${d.n}"`:' aria-hidden="true"'} style="${pos(o)}"><svg viewBox="${d.vb}" preserveAspectRatio="none" style="transform:scaleX(${o.f?-1:1})">${d.s}</svg></div>`};
 const mini=k=>`<svg viewBox="${CR[k].mv||'40 0 320 300'}" aria-hidden="true">${CR[k].svg}</svg>`;
 
 function render(){
@@ -883,7 +905,10 @@ function render(){
   $('#cre').setAttribute('aria-label',`${nameOf()} the ${C.n.toLowerCase()}`);
   $('#back').innerHTML=o.filter(i=>i.b).map(i=>itemEl(i,'look')).join('');
   $('#hits').innerHTML=o.filter(i=>i.b).map(i=>itemEl(i,'hit')).join('');
-  $('#front').innerHTML=o.filter(i=>!i.b).map(i=>itemEl(i)).join('');
+  $('#fitL').innerHTML=o.filter(clipped).map(i=>itemEl(i)).join('');
+  $('#front').innerHTML=o.filter(i=>!i.b&&!clipped(i)).map(i=>itemEl(i)).join('');
+  if($('#fitL').dataset.k!==S.animal){const m=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="440" viewBox="0 0 400 440"><defs><filter id="t" filterUnits="userSpaceOnUse" x="0" y="0" width="400" height="440"><feComponentTransfer><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer></filter></defs><g filter="url(#t)">${C.svg}</g></svg>`)}")`;$('#fitL').style.webkitMaskImage=m;$('#fitL').style.maskImage=m;$('#fitL').dataset.k=S.animal}
+  measure(S.animal);
   $('#worn').innerHTML=o.length?'<b>Wearing</b>'+o.map(i=>{const d=IT[i.k];return `<button class="wp" data-id="${i.id}" aria-pressed="${sel===i.id}" aria-label="Pick ${d.n}" title="${d.n}"><svg viewBox="${d.vb}" aria-hidden="true">${d.s}</svg></button>`}).join(''):'';
   newId=null;
   const nm=nameOf();$('#tag').textContent=tagText();
@@ -893,14 +918,16 @@ function render(){
   const cur=o.find(i=>i.id===sel);
   document.querySelectorAll('#tools .tb').forEach(b=>b.disabled=!cur);if(cur)$('#us').disabled=(cur.sx||1)===1&&(cur.sy||1)===1;
   $('#ly').textContent=cur&&cur.b?'Bring in front':'Put behind';
+  const canTrim=cur&&!cur.b&&IT[cur.k].clip;$('#trb').hidden=!canTrim;if(canTrim)$('#trb').textContent=cur.nc?'Trim to body':'Untrim';
   $('#hint').textContent=cur?`${IT[cur.k].n} picked. Drag it to move. Round knob: resize and twist. Side handles: stretch.`:o.length?'Tap something you pinned on to change it.':`${nm||'Your friend'} is ready to dress up. Pick something from the wardrobe!`;
   $('#undo').disabled=!hist.length;$('#clr').disabled=!o.length;
   placeKnob();
 }
 function placeKnob(){const c=$('#ctl'),el=sel!==null&&wrap.querySelector(`.it[tabindex][data-id="${sel}"]`),o=el&&fit().find(i=>i.id===sel);if(!el||!o){c.innerHTML='';return}
-  if(c.dataset.id!=sel||!c.firstChild){c.dataset.id=sel;c.innerHTML=`<i class="knob" data-id="${sel}" aria-hidden="true"></i>`+['r','l','b','t'].map(h=>`<i class="eh${h==='b'||h==='t'?' v':''}" data-id="${sel}" data-h="${h}" aria-hidden="true"></i>`).join('')}
+  if(c.dataset.id!=sel||!c.firstChild){c.dataset.id=sel;c.innerHTML=`<i class="selbox" aria-hidden="true"></i><i class="knob" data-id="${sel}" aria-hidden="true"></i>`+['r','l','b','t'].map(h=>`<i class="eh${h==='b'||h==='t'?' v':''}" data-id="${sel}" data-h="${h}" aria-hidden="true"></i>`).join('')}
   const w=wrap.getBoundingClientRect(),st=$('#stage').getBoundingClientRect(),b=el.getBoundingClientRect();if(!w.width)return;
   const put=(n,x,y,rot)=>{n.style.left=((clamp(x,st.left+16,st.right-16)-w.left)/w.width*100)+'%';n.style.top=((clamp(y,st.top+16,st.bottom-16)-w.top)/w.height*100)+'%';n.style.transform=`translate(-50%,-50%)${rot!=null?` rotate(${rot}deg)`:''}`};
+  c.querySelector('.selbox').style.cssText=pos(o);
   put(c.querySelector('.knob'),b.right,b.bottom);
   const cx=b.left+b.width/2,cy=b.top+b.height/2,t=o.r*Math.PI/180,hw=el.offsetWidth/2+10,hh=el.offsetHeight/2+10,C=Math.cos(t),S2=Math.sin(t);
   const P={r:[cx+hw*C,cy+hw*S2],l:[cx-hw*C,cy-hw*S2],b:[cx-hh*S2,cy+hh*C],t:[cx+hh*S2,cy-hh*C]};
@@ -928,8 +955,8 @@ const bgPicker=()=>BGG.map(([n,ks])=>`<h3 class="sgh">${n}</h3><div class="bgrow
 
 function burst(x,y){for(let i=0;i<8;i++){const s=document.createElement('i');s.className='spark';const a=i/8*Math.PI*2;s.style.cssText=`left:${x}%;top:${y}%;--dx:${Math.cos(a)*60}px;--dy:${Math.sin(a)*60}px`;wrap.appendChild(s);setTimeout(()=>s.remove(),800)}}
 function wiggle(){wrap.classList.remove('wig');void wrap.offsetWidth;wrap.classList.add('wig')}
-function make(k,x,y){const d=IT[k],a=CR[S.animal].a[d.b?'back':d.at],h=d.at==='hand';
-  return {id:++S.nid,k,x:+(x??a[0]+(d.dx||0)+(h?Math.random()*10-5:0)).toFixed(2),y:+(y??a[1]+(d.dy||0)+(h?Math.random()*6-3:0)).toFixed(2),s:(CR[S.animal].sc||{})[d.c]||1,r:h?Math.round(Math.random()*24-12):0,f:0,b:d.b?1:0}}
+function make(k,x,y){const d=IT[k],h=d.at==='hand',F=fitFor(d);
+  return {id:++S.nid,k,x:+(x??F.x+(h?Math.random()*10-5:0)).toFixed(2),y:+(y??F.y+(h?Math.random()*6-3:0)).toFixed(2),s:F.s,sx:F.sx,sy:F.sy,r:h?Math.round(Math.random()*24-12):0,f:0,b:d.b?1:0}}
 function add(k,x,y){snap();const o=make(k,x,y);fit().push(o);sel=o.id;newId=o.id;save();render();burst(o.x,o.y);wiggle()}
 function removeId(id){S.outfits[S.animal]=fit().filter(i=>i.id!==id);if(sel===id)sel=null}
 const out=o=>{const w=wrap.getBoundingClientRect(),st=$('#stage').getBoundingClientRect(),x=w.left+o.x/100*w.width,y=w.top+o.y/100*w.height;return x<st.left||x>st.right||y<st.top||y>st.bottom};
@@ -987,6 +1014,8 @@ function act(a){const o=fit().find(i=>i.id===sel);if(!o)return;snap();
   if(a==='fl')o.f=o.f?0:1;
   if(a==='ly'){o.b=o.b?0:1;const l=fit();l.splice(l.indexOf(o),1);l.push(o)}
   if(a==='us'){o.sx=1;o.sy=1}
+  if(a==='fit'){const F=fitFor(IT[o.k]);Object.assign(o,F,{r:0})}
+  if(a==='tr')o.nc=o.nc?0:1;
   if(a==='rm')removeId(o.id);
   save();render()}
 $('#worn').addEventListener('click',e=>{const b=e.target.closest('.wp');if(!b)return;sel=+b.dataset.id;render();$(`.wp[data-id="${sel}"]`)?.focus()});
@@ -1022,7 +1051,7 @@ function sceneSVG(){
   const o=fit(),C=CR[S.animal];
   const it=i=>{const d=IT[i.k],vb=d.vb.split(' ').map(Number),vw=vb[2],vh=vb[3],W=d.w*i.s*(i.sx||1)*4,H=d.w*i.s*(i.sy||1)*4*vh/vw;
     return `<g transform="translate(${i.x*4} ${i.y*4.4}) rotate(${i.r})"><svg x="${-W/2}" y="${-H/2}" width="${W}" height="${H}" viewBox="${d.vb}" preserveAspectRatio="none" overflow="visible"><g${i.f?` transform="translate(${vw} 0) scale(-1 1)"`:''}>${d.s}</g></svg></g>`};
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="440" viewBox="0 0 400 440"><svg width="400" height="440" viewBox="0 0 400 440" preserveAspectRatio="xMidYMid slice">${BG[bgOf()].f('p')}</svg><g transform="translate(36 22) scale(.82)">${o.filter(i=>i.b).map(it).join('')}${C.svg}${o.filter(i=>!i.b).map(it).join('')}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="440" viewBox="0 0 400 440"><svg width="400" height="440" viewBox="0 0 400 440" preserveAspectRatio="xMidYMid slice">${BG[bgOf()].f('p')}</svg><defs><filter id="wht" filterUnits="userSpaceOnUse" x="0" y="0" width="400" height="440"><feComponentTransfer in="SourceAlpha" result="a"><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer><feFlood flood-color="#fff"/><feComposite in2="a" operator="in"/></filter><mask id="cm" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="440"><g filter="url(#wht)">${C.svg}</g></mask></defs><g transform="translate(36 22) scale(.82)">${o.filter(i=>i.b).map(it).join('')}${C.svg}<g mask="url(#cm)">${o.filter(clipped).map(it).join('')}</g>${o.filter(i=>!i.b&&!clipped(i)).map(it).join('')}</g></svg>`;
 }
 async function makePhoto(){
   const url=URL.createObjectURL(new Blob([sceneSVG()],{type:'image/svg+xml'})),img=new Image();
@@ -1067,6 +1096,7 @@ $('#psave').addEventListener('click',async()=>{
 $('#pclose').addEventListener('click',closeModal);
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 
+measure('puppy');
 renderTray();render();
 }
 </script>
